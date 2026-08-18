@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>QueueSense - User Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-low": "#eff4ff",
+                        "primary-fixed-dim": "#c3c0ff",
+                        "error-container": "#ffdad6",
+                        "surface-bright": "#f8f9ff",
+                        "on-error-container": "#93000a",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#bec6e0",
+                        "secondary": "#565e74",
+                        "secondary-fixed": "#dae2fd",
+                        "primary-fixed": "#e2dfff",
+                        "surface-container-highest": "#d3e4fe",
+                        "primary": "#3525cd",
+                        "inverse-surface": "#213145",
+                        "surface-dim": "#cbdbf5",
+                        "on-background": "#0b1c30",
+                        "secondary-container": "#dae2fd",
+                        "tertiary-container": "#a44100",
+                        "tertiary": "#7e3000",
+                        "on-primary": "#ffffff",
+                        "on-surface": "#0b1c30",
+                        "surface-variant": "#d3e4fe",
+                        "on-tertiary-fixed": "#351000",
+                        "on-secondary-fixed-variant": "#3f465c",
+                        "on-error": "#ffffff",
+                        "on-primary-container": "#dad7ff",
+                        "inverse-on-surface": "#eaf1ff",
+                        "tertiary-fixed-dim": "#ffb695",
+                        "on-secondary-container": "#5c647a",
+                        "on-primary-fixed": "#0f0069",
+                        "on-tertiary-fixed-variant": "#7b2f00",
+                        "surface-container": "#e5eeff",
+                        "surface": "#f8f9ff",
+                        "inverse-primary": "#c3c0ff",
+                        "on-secondary-fixed": "#131b2e",
+                        "surface-tint": "#4d44e3",
+                        "outline": "#777587",
+                        "on-primary-fixed-variant": "#3323cc",
+                        "outline-variant": "#c7c4d8",
+                        "on-tertiary-container": "#ffd2be",
+                        "primary-container": "#4f46e5",
+                        "surface-container-high": "#dce9ff",
+                        "background": "#f8f9ff",
+                        "on-surface-variant": "#464555",
+                        "tertiary-fixed": "#ffdbcc"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-desktop": "40px",
+                        "margin-mobile": "16px",
+                        "base": "8px",
+                        "gutter": "24px",
+                        "container-max": "1440px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Geist"],
+                        "display-lg": ["Geist"],
+                        "headline-lg": ["Geist"],
+                        "headline-md": ["Geist"],
+                        "headline-lg-mobile": ["Geist"],
+                        "body-md": ["Geist"],
+                        "label-md": ["JetBrains Mono"],
+                        "label-sm": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8f9ff; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+        }
+    </style>
+</head>
+<body class="font-body-md text-on-surface antialiased min-h-screen flex flex-col pt-16 lg:pl-64">
+    <!-- TopNavBar -->
+    <nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 bg-surface/80 dark:bg-inverse-surface/80 backdrop-blur-md shadow-sm border-b border-outline-variant/10 lg:hidden">
+        <div class="text-headline-md font-headline-md font-bold text-primary dark:text-inverse-primary cursor-pointer" onclick="window.location.href='landing.html'">QueueSense</div>
+        <div class="flex items-center space-x-4">
+            <button onclick="window.location.href='login.html'" class="bg-primary text-white px-4 py-2 rounded-lg text-label-md font-label-md hover:bg-primary-fixed-variant transition-colors">Login</button>
+        </div>
+    </nav>
+    <!-- SideNavBar (Desktop) -->
+    <aside class="hidden lg:flex flex-col fixed left-0 top-0 h-full p-6 space-y-4 bg-surface dark:bg-on-background border-r border-outline-variant/10 docked left-0 h-full w-64 z-40">
+        <div class="mb-8 cursor-pointer" onclick="window.location.href='landing.html'">
+            <div class="text-headline-sm font-headline-sm font-black text-primary">QueueSense</div>
+            <div class="text-label-sm font-label-sm text-secondary mt-1">User Dashboard</div>
+        </div>
+        <nav class="flex-1 space-y-2">
+            <a class="flex items-center px-4 py-3 text-on-primary-fixed-variant bg-primary-fixed dark:bg-primary-container dark:text-on-primary-container rounded-lg text-label-md font-label-md translate-x-1 duration-200" href="dashboard.html">
+                <span class="material-symbols-outlined mr-3">dashboard</span>
+                Dashboard
+            </a>
+            <a class="flex items-center px-4 py-3 text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-low rounded-lg text-label-md font-label-md hover:bg-surface-container-high dark:hover:bg-inverse-surface transition-all" href="landing.html">
+                <span class="material-symbols-outlined mr-3">explore</span>
+                Explore Places
+            </a>
+            <a class="flex items-center px-4 py-3 text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-low rounded-lg text-label-md font-label-md hover:bg-surface-container-high dark:hover:bg-inverse-surface transition-all" href="dashboard.html">
+                <span class="material-symbols-outlined mr-3">favorite</span>
+                Favorites
+            </a>
+            <a class="flex items-center px-4 py-3 text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-low rounded-lg text-label-md font-label-md hover:bg-surface-container-high dark:hover:bg-inverse-surface transition-all" href="dashboard.html">
+                <span class="material-symbols-outlined mr-3">history</span>
+                History
+            </a>
+        </nav>
+        <div class="mt-auto space-y-2 pt-4 border-t border-outline-variant/20">
+            <a class="flex items-center px-4 py-2 text-secondary hover:bg-surface-container-low rounded-lg text-label-md font-label-md transition-all" href="login.html">
+                <span class="material-symbols-outlined mr-3">logout</span>
+                Logout
+            </a>
+        </div>
+    </aside>
+    <!-- Main Content -->
+    <main class="flex-grow px-margin-mobile md:px-margin-desktop py-gutter max-w-container-max mx-auto w-full pb-24 lg:pb-gutter">
+        <!-- Header & Search -->
+        <header class="mb-10">
+            <h1 class="text-display-lg font-display-lg text-on-surface mb-2 hidden md:block">Good morning, Jane</h1>
+            <h1 class="text-headline-lg-mobile font-headline-lg-mobile text-on-surface mb-2 md:hidden">Good morning, Jane</h1>
+            <p class="text-body-lg font-body-lg text-on-surface-variant mb-6">Let's find the best time to visit.</p>
+            <div class="glass-card rounded-xl p-4 flex flex-col md:flex-row gap-4 items-center w-full max-w-3xl">
+                <div class="relative flex-grow w-full">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-secondary">search</span>
+                    <input class="w-full pl-12 pr-4 py-3 bg-surface-container-lowest border border-outline-variant/30 rounded-lg text-body-md font-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" placeholder="Where are you planning to go?" type="text" value="Coimbatore RTO"/>
+                </div>
+                <div class="flex gap-2 w-full md:w-auto">
+                    <select class="px-4 py-3 bg-surface-container-lowest border border-outline-variant/30 rounded-lg text-body-md font-body-md focus:outline-none focus:border-primary">
+                        <option>Category</option>
+                        <option>Hospital</option>
+                        <option>Bank</option>
+                        <option selected>RTO</option>
+                    </select>
+                    <button onclick="window.location.href='rto.html'" class="bg-primary text-white px-6 py-3 rounded-lg text-label-md font-label-md hover:bg-primary-fixed-variant transition-colors flex-shrink-0 flex items-center justify-center">
+                        Search
+                    </button>
+                </div>
+            </div>
+        </header>
+        <!-- Dashboard Cards (Bento Style) -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-12">
+            <!-- Card 1 -->
+            <div class="glass-card rounded-xl p-6 flex flex-col justify-between h-40 relative overflow-hidden group">
+                <div class="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-label-md font-label-md text-secondary uppercase tracking-wider">Nearby Crowd</span>
+                    <span class="material-symbols-outlined text-primary">groups</span>
+                </div>
+                <div>
+                    <div class="text-headline-lg font-headline-lg text-on-surface">Moderate</div>
+                    <div class="text-label-sm font-label-sm text-on-surface-variant mt-1">Average across 5km radius</div>
+                </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="glass-card rounded-xl p-6 flex flex-col justify-between h-40">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-label-md font-label-md text-secondary uppercase tracking-wider">Avg Wait Time</span>
+                    <span class="material-symbols-outlined text-tertiary">schedule</span>
+                </div>
+                <div>
+                    <div class="text-headline-lg font-headline-lg text-on-surface">32 <span class="text-body-md font-body-md text-secondary">min</span></div>
+                    <div class="text-label-sm font-label-sm text-on-surface-variant mt-1">Across saved places</div>
+                </div>
+            </div>
+            <!-- Card 3 -->
+            <div class="glass-card rounded-xl p-6 flex flex-col justify-between h-40 bg-surface-container-low border-primary/20">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-label-md font-label-md text-primary uppercase tracking-wider font-bold">Best Time Today</span>
+                    <span class="material-symbols-outlined text-primary">wb_sunny</span>
+                </div>
+                <div>
+                    <div class="text-headline-lg font-headline-lg text-primary">2:30 PM</div>
+                    <div class="text-label-sm font-label-sm text-primary/80 mt-1">General low traffic window</div>
+                </div>
+            </div>
+        </section>
+        <!-- Main Section: Nearby Places & Recommendation Widget -->
+        <div class="flex flex-col xl:flex-row gap-gutter">
+            <!-- Places List -->
+            <section class="flex-grow xl:w-2/3">
+                <h2 class="text-headline-md font-headline-md text-on-surface mb-6">Nearby Places</h2>
+                <div class="space-y-4">
+                    <!-- Place Item 1 (Coimbatore RTO) -->
+                    <div onclick="window.location.href='rto.html'" class="glass-card rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition-shadow cursor-pointer border border-primary/20 bg-primary/[0.02]">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center flex-shrink-0">
+                                <span class="material-symbols-outlined">corporate_fare</span>
+                            </div>
+                            <div>
+                                <h3 class="text-headline-sm font-headline-md text-on-surface font-semibold">Coimbatore RTO</h3>
+                                <p class="text-body-md font-body-md text-secondary">Avinashi Road, 1.5km away</p>
+                                <div class="flex gap-2 mt-2">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-md text-label-sm font-label-sm bg-error-container text-on-error-container">
+                                        <span class="w-2 h-2 rounded-full bg-error mr-1.5 animate-pulse"></span>
+                                        Busy (72%)
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-4 md:gap-1 border-t md:border-t-0 md:border-l border-outline-variant/20 pt-4 md:pt-0 md:pl-6 mt-2 md:mt-0">
+                            <div class="text-right">
+                                <div class="text-label-sm font-label-sm text-secondary">Est. Wait</div>
+                                <div class="text-headline-md font-headline-md text-error">48m</div>
+                            </div>
+                            <button onclick="event.stopPropagation(); window.location.href='rto.html'" class="px-4 py-2 bg-primary text-white rounded-lg text-label-md font-label-md hover:bg-primary-fixed-variant transition-colors shadow-sm">
+                                Details
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Place Item 2 -->
+                    <div class="glass-card rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition-shadow cursor-pointer">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center flex-shrink-0">
+                                <span class="material-symbols-outlined text-primary">account_balance</span>
+                            </div>
+                            <div>
+                                <h3 class="text-headline-sm font-headline-md text-on-surface">City Union Bank</h3>
+                                <p class="text-body-md font-body-md text-secondary">Main Branch, 1.2km away</p>
+                                <div class="flex gap-2 mt-2">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-md text-label-sm font-label-sm bg-error-container text-on-error-container">
+                                        <span class="w-2 h-2 rounded-full bg-error mr-1.5"></span>
+                                        Busy (65%)
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-4 md:gap-1 border-t md:border-t-0 md:border-l border-outline-variant/20 pt-4 md:pt-0 md:pl-6 mt-2 md:mt-0">
+                            <div class="text-right">
+                                <div class="text-label-sm font-label-sm text-secondary">Est. Wait</div>
+                                <div class="text-headline-md font-headline-md text-error">42m</div>
+                            </div>
+                            <button class="px-4 py-2 border border-outline-variant rounded-lg text-label-md font-label-md text-on-surface hover:bg-surface-container-low transition-colors">
+                                Details
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Place Item 3 -->
+                    <div class="glass-card rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition-shadow cursor-pointer">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center flex-shrink-0">
+                                <span class="material-symbols-outlined text-primary">local_hospital</span>
+                            </div>
+                            <div>
+                                <h3 class="text-headline-sm font-headline-md text-on-surface">Apollo Clinic</h3>
+                                <p class="text-body-md font-body-md text-secondary">Health Center, 3.4km away</p>
+                                <div class="flex gap-2 mt-2">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-md text-label-sm font-label-sm bg-surface-variant text-on-surface-variant">
+                                        <span class="w-2 h-2 rounded-full bg-primary mr-1.5"></span>
+                                        Moderate (45%)
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-4 md:gap-1 border-t md:border-t-0 md:border-l border-outline-variant/20 pt-4 md:pt-0 md:pl-6 mt-2 md:mt-0">
+                            <div class="text-right">
+                                <div class="text-label-sm font-label-sm text-secondary">Est. Wait</div>
+                                <div class="text-headline-md font-headline-md text-on-surface">20m</div>
+                            </div>
+                            <button class="px-4 py-2 border border-outline-variant rounded-lg text-label-md font-label-md text-on-surface hover:bg-surface-container-low transition-colors">
+                                Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Recommendation Sidebar -->
+            <aside class="xl:w-1/3 flex-shrink-0 mt-8 xl:mt-0">
+                <div class="glass-card rounded-xl p-6 border-2 border-primary/20 relative overflow-hidden h-full flex flex-col justify-between">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -mr-16 -mt-16 pointer-events-none"></div>
+                    <div>
+                        <h2 class="text-headline-md font-headline-md text-on-surface mb-2 flex items-center">
+                            <span class="material-symbols-outlined text-primary mr-2">lightbulb</span>
+                            Should I Go?
+                        </h2>
+                        <p class="text-body-md font-body-md text-secondary mb-6">Smart recommendation for your primary saved location.</p>
+                        <div onclick="window.location.href='rto.html'" class="bg-surface-container-lowest rounded-lg p-4 mb-6 border border-outline-variant/20 flex-grow flex flex-col justify-center text-center cursor-pointer hover:bg-surface-container-low transition-colors">
+                            <div class="text-label-md font-label-md text-secondary uppercase tracking-wider mb-2">Coimbatore RTO</div>
+                            <div class="text-display-lg font-display-lg text-error mb-2">NO</div>
+                            <p class="text-body-md font-body-md text-on-surface-variant">Currently experiencing peak wait times (over 1 hour).</p>
+                        </div>
+                    </div>
+                    <div class="bg-surface-container-low rounded-lg p-4 flex items-start gap-3">
+                        <span class="material-symbols-outlined text-primary mt-0.5">schedule</span>
+                        <div>
+                            <div class="text-label-md font-label-md font-bold text-on-surface">Recommended Action</div>
+                            <div class="text-body-md font-body-md text-secondary">Wait until <strong>3:15 PM</strong>. The crowd is expected to drop by 40% based on historical data.</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+    <!-- BottomNavBar (Mobile) -->
+    <nav class="lg:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 pb-safe bg-surface/90 dark:bg-inverse-surface/90 backdrop-blur-xl shadow-[0_-4px_20px_rgba(0,0,0,0.05)] border-t border-outline-variant/10 rounded-t-xl">
+        <a class="flex flex-col items-center justify-center text-on-surface-variant/70 text-label-sm font-label-sm hover:scale-110 transition-transform" href="landing.html">
+            <span class="material-symbols-outlined mb-1">explore</span>
+            Explore
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant/70 text-label-sm font-label-sm hover:scale-110 transition-transform" href="dashboard.html">
+            <span class="material-symbols-outlined mb-1">history</span>
+            History
+        </a>
+        <a class="flex flex-col items-center justify-center text-primary dark:text-inverse-primary text-label-sm font-label-sm scale-90 duration-200" href="dashboard.html">
+            <span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+            Dashboard
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant/70 text-label-sm font-label-sm hover:scale-110 transition-transform" href="dashboard.html">
+            <span class="material-symbols-outlined mb-1">favorite</span>
+            Favorites
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant/70 text-label-sm font-label-sm hover:scale-110 transition-transform" href="login.html">
+            <span class="material-symbols-outlined mb-1">person</span>
+            Profile
+        </a>
+    </nav>
+    <!-- Footer -->
+    <footer class="w-full py-10 px-margin-desktop flex flex-col md:flex-row justify-between items-center max-w-container-max mx-auto bg-surface-container-lowest dark:bg-on-background border-t border-outline-variant/20 hidden lg:flex mt-auto">
+        <div class="text-headline-md font-headline-md font-bold text-primary mb-4 md:mb-0">QueueSense</div>
+        <div class="flex space-x-6 text-label-sm font-label-sm">
+            <a class="text-on-secondary-container dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed-dim transition-colors" href="#">Privacy Policy</a>
+            <a class="text-on-secondary-container dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed-dim transition-colors" href="#">Terms of Service</a>
+            <a class="text-on-secondary-container dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed-dim transition-colors" href="#">API Docs</a>
+            <a class="text-on-secondary-container dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed-dim transition-colors" href="#">Contact Support</a>
+        </div>
+        <div class="text-label-sm font-label-sm text-secondary mt-4 md:mt-0">© 2026 QueueSense AI. All rights reserved.</div>
+    </footer>
+</body>
+</html>

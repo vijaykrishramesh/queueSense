@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>QueueSense - Predict Crowd Levels & Waiting Times</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Geist:wght@400;600;700&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-primary-fixed": "#0f0069",
+                        "outline-variant": "#c7c4d8",
+                        "secondary-container": "#dae2fd",
+                        "tertiary-container": "#a44100",
+                        "on-secondary-container": "#5c647a",
+                        "primary-container": "#4f46e5",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-low": "#eff4ff",
+                        "on-tertiary-fixed": "#351000",
+                        "secondary": "#565e74",
+                        "inverse-primary": "#c3c0ff",
+                        "error-container": "#ffdad6",
+                        "on-background": "#0b1c30",
+                        "primary-fixed": "#e2dfff",
+                        "on-error-container": "#93000a",
+                        "primary": "#3525cd",
+                        "surface": "#f8f9ff",
+                        "on-primary-container": "#dad7ff",
+                        "on-tertiary-fixed-variant": "#7b2f00",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed-dim": "#bec6e0",
+                        "on-primary": "#ffffff",
+                        "on-secondary-fixed-variant": "#3f465c",
+                        "surface-container-highest": "#d3e4fe",
+                        "tertiary-fixed-dim": "#ffb695",
+                        "on-surface": "#0b1c30",
+                        "surface-tint": "#4d44e3",
+                        "surface-container-high": "#dce9ff",
+                        "surface-dim": "#cbdbf5",
+                        "surface-bright": "#f8f9ff",
+                        "on-tertiary-container": "#ffd2be",
+                        "primary-fixed-dim": "#c3c0ff",
+                        "outline": "#777587",
+                        "secondary-fixed": "#dae2fd",
+                        "surface-variant": "#d3e4fe",
+                        "on-tertiary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "on-error": "#ffffff",
+                        "background": "#f8f9ff",
+                        "tertiary-fixed": "#ffdbcc",
+                        "on-surface-variant": "#464555",
+                        "inverse-surface": "#213145",
+                        "on-primary-fixed-variant": "#3323cc",
+                        "inverse-on-surface": "#eaf1ff",
+                        "on-secondary-fixed": "#131b2e",
+                        "surface-container": "#e5eeff",
+                        "tertiary": "#7e3000"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "margin-desktop": "40px",
+                        "margin-mobile": "16px",
+                        "container-max": "1440px",
+                        "base": "8px",
+                        "gutter": "24px"
+                    },
+                    fontFamily: {
+                        "label-md": ["JetBrains Mono"],
+                        "body-lg": ["Geist"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Geist"],
+                        "body-md": ["Geist"],
+                        "display-lg": ["Geist"],
+                        "headline-lg": ["Geist"],
+                        "headline-md": ["Geist"]
+                    },
+                    fontSize: {
+                        "label-md": ["14px", { lineHeight: "20px", letterSpacing: "0.02em", fontWeight: "500" }],
+                        "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
+                        "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "500" }],
+                        "headline-lg-mobile": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+                        "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                        "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "headline-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.01em", fontWeight: "600" }],
+                        "headline-md": ["24px", { lineHeight: "32px", fontWeight: "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Geist', sans-serif; background-color: theme('colors.background'); color: theme('colors.on-background'); }
+        .glass-panel { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.4); box-shadow: 0 10px 30px rgba(0,0,0,0.04); }
+        .glass-panel::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgba(255,255,255,0.8); pointer-events: none; }
+        .animate-fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .animate-fade-up.visible { opacity: 1; transform: translateY(0); }
+        .chart-gradient { background: linear-gradient(180deg, rgba(53, 37, 205, 0.2) 0%, rgba(53, 37, 205, 0) 100%); }
+    </style>
+</head>
+<body class="antialiased selection:bg-primary-container selection:text-on-primary-container">
+    <!-- TopNavBar -->
+    <nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-desktop h-16 bg-surface/80 dark:bg-inverse-surface/80 border-b border-outline-variant/10 shadow-sm backdrop-blur-md">
+        <div class="text-headline-md font-headline-md font-bold text-primary dark:text-inverse-primary cursor-pointer" onclick="window.location.href='landing.html'">QueueSense</div>
+        <div class="hidden md:flex items-center space-x-8">
+            <a class="text-primary dark:text-inverse-primary font-bold border-b-2 border-primary text-label-md font-label-md" href="landing.html">Check Crowd</a>
+            <a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors text-label-md font-label-md" href="register.html">For Organizations</a>
+            <a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors text-label-md font-label-md" href="dashboard.html">Dashboard Demo</a>
+        </div>
+        <div class="flex items-center space-x-4">
+            <button onclick="window.location.href='login.html'" class="hidden md:block text-label-md font-label-md text-primary font-bold hover:bg-surface-container px-4 py-2 rounded-lg transition-colors">Login</button>
+            <button onclick="window.location.href='register.html'" class="bg-primary text-on-primary text-label-md font-label-md px-5 py-2 rounded-lg hover:bg-primary-fixed-variant hover:shadow-md transition-all active:scale-95 duration-150">Register</button>
+        </div>
+    </nav>
+    <main class="pt-24 pb-16">
+        <!-- Hero Section -->
+        <section class="max-w-container-max mx-auto px-margin-desktop min-h-[870px] flex flex-col lg:flex-row items-center justify-between gap-12">
+            <div class="lg:w-1/2 space-y-8 animate-fade-up">
+                <h1 class="text-display-lg font-display-lg text-on-background leading-tight">
+                    KNOW THE CROWD BEFORE YOU GO.
+                </h1>
+                <p class="text-body-lg font-body-lg text-on-surface-variant max-w-xl">
+                    QueueSense predicts crowd levels and waiting times so you can choose the best time to visit.
+                </p>
+                <div class="flex flex-wrap gap-4 pt-4">
+                    <button onclick="window.location.href='dashboard.html'" class="bg-primary text-on-primary text-label-md font-label-md px-8 py-3 rounded-xl hover:bg-primary-fixed-variant hover:shadow-md hover:-translate-y-0.5 transition-all">
+                        Check Crowd
+                    </button>
+                    <button onclick="window.location.href='register.html'" class="border-2 border-outline-variant text-primary text-label-md font-label-md px-8 py-3 rounded-xl hover:border-primary hover:bg-surface-container-low transition-all">
+                        For Organizations
+                    </button>
+                </div>
+            </div>
+            <!-- Hero Widget -->
+            <div class="lg:w-1/2 w-full flex justify-center lg:justify-end animate-fade-up" style="transition-delay: 200ms;">
+                <div onclick="window.location.href='rto.html'" class="glass-panel relative w-full max-w-md rounded-2xl p-gutter overflow-hidden cursor-pointer hover:scale-[1.02] transition-transform duration-300">
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <h3 class="text-headline-md font-headline-md text-on-background">Coimbatore RTO</h3>
+                            <p class="text-body-md font-body-md text-on-surface-variant">Live Prediction Model</p>
+                        </div>
+                        <div class="bg-error/10 text-error px-3 py-1 rounded-full flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-error animate-pulse"></span>
+                            <span class="text-label-sm font-label-sm font-bold">72% CROWDED</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-surface-container-lowest border border-outline-variant/20 rounded-xl p-4">
+                            <p class="text-label-sm font-label-sm text-secondary mb-1">Waiting Time</p>
+                            <p class="text-headline-lg font-headline-lg text-on-background">38 <span class="text-body-md font-body-md text-on-surface-variant">min</span></p>
+                        </div>
+                        <div class="bg-surface-container-lowest border border-outline-variant/20 rounded-xl p-4">
+                            <p class="text-label-sm font-label-sm text-secondary mb-1">Status</p>
+                            <p class="text-body-lg font-body-lg font-semibold text-tertiary-container mt-1">Moderately Busy</p>
+                        </div>
+                    </div>
+                    <div class="bg-primary/5 border border-primary/20 rounded-xl p-4 mb-6">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">recommend</span>
+                            <p class="text-label-sm font-label-sm text-primary font-bold tracking-wider uppercase">Best Time to Visit</p>
+                        </div>
+                        <p class="text-headline-md font-headline-md text-on-primary-fixed">2:30 PM – 3:30 PM</p>
+                    </div>
+                    <!-- Mini Sparkline (CSS Representation) -->
+                    <div class="h-24 w-full relative mt-4">
+                        <p class="text-label-sm font-label-sm text-secondary mb-2 absolute top-0 left-0">Today's Trend</p>
+                        <div class="absolute bottom-0 left-0 w-full h-16 chart-gradient flex items-end justify-between px-2">
+                            <!-- SVG Path for curve -->
+                            <svg class="w-full h-full text-primary" fill="none" preserveaspectratio="none" stroke="currentColor" stroke-width="2" viewbox="0 0 100 100">
+                                <path d="M0 80 Q 20 20, 50 60 T 100 30" stroke-linecap="round" stroke-linejoin="round"></path>
+                            </svg>
+                            <div class="absolute inset-0 grid grid-cols-4 border-b border-outline-variant/20 pb-1 items-end">
+                                <div class="border-r border-outline-variant/20 border-dashed h-full"></div>
+                                <div class="border-r border-outline-variant/20 border-dashed h-full"></div>
+                                <div class="border-r border-outline-variant/20 border-dashed h-full"></div>
+                                <div class="h-full relative"><div class="absolute top-1/2 left-0 w-2 h-2 bg-primary rounded-full -ml-1 shadow-[0_0_0_4px_rgba(53,37,205,0.2)]"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- Footer -->
+    <footer class="w-full py-10 px-margin-desktop flex flex-col md:flex-row justify-between items-center max-w-container-max mx-auto border-t border-outline-variant/20 bg-surface-container-lowest dark:bg-on-background">
+        <div class="mb-4 md:mb-0 text-center md:text-left">
+            <div class="text-headline-md font-headline-md font-bold text-primary mb-2">QueueSense</div>
+            <p class="text-label-sm font-label-sm text-secondary">© 2026 QueueSense AI. All rights reserved.</p>
+        </div>
+        <div class="flex flex-wrap justify-center gap-6">
+            <a class="text-on-secondary-container dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed-dim text-label-sm font-label-sm transition-colors active:opacity-80" href="#">Privacy Policy</a>
+            <a class="text-on-secondary-container dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed-dim text-label-sm font-label-sm transition-colors active:opacity-80" href="#">Terms of Service</a>
+            <a class="text-on-secondary-container dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed-dim text-label-sm font-label-sm transition-colors active:opacity-80" href="#">API Docs</a>
+            <a class="text-on-secondary-container dark:text-secondary-fixed-dim hover:text-primary dark:hover:text-primary-fixed-dim text-label-sm font-label-sm transition-colors active:opacity-80" href="#">Contact Support</a>
+        </div>
+    </footer>
+    <script>
+        // Simple Intersection Observer for scroll animations
+        document.addEventListener('DOMContentLoaded', () => {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.animate-fade-up').forEach((el) => {
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>

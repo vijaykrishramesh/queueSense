@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>QueueSense - Stitch Design Showcase</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#3525cd",
+                        brandDark: "#0b1c30",
+                        accent: "#4f46e5",
+                        bgLight: "#f8f9ff"
+                    },
+                    fontFamily: {
+                        sans: ["Geist", "sans-serif"],
+                        mono: ["JetBrains Mono", "monospace"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Geist', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* Glassmorphism scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.02);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(53, 37, 205, 0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(53, 37, 205, 0.25);
+        }
+        .iframe-container {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Viewport frames */
+        .viewport-desktop {
+            width: 100%;
+            height: 100%;
+            border-radius: 0;
+            border: none;
+        }
+        .viewport-tablet {
+            width: 768px;
+            height: 1024px;
+            border-radius: 24px;
+            border: 12px solid #1e293b;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            background: white;
+        }
+        .viewport-mobile {
+            width: 390px;
+            height: 844px;
+            border-radius: 40px;
+            border: 14px solid #1e293b;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            background: white;
+            position: relative;
+        }
+        .viewport-mobile::after {
+            content: '';
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 110px;
+            height: 25px;
+            background: #1e293b;
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 16px;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden text-slate-800">
+
+    <!-- Top Showcase Header -->
+    <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 z-30 shrink-0 shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center font-bold shadow-md shadow-primary/20">
+                <span class="material-symbols-outlined text-[22px]">auto_awesome_motion</span>
+            </div>
+            <div>
+                <h1 class="font-bold text-slate-900 tracking-tight leading-none">QueueSense</h1>
+                <span class="text-[11px] text-slate-500 font-mono">Stitch AI Prototype Showcase</span>
+            </div>
+        </div>
+
+        <!-- Mode Selector Switcher -->
+        <div class="bg-slate-100 p-1 rounded-xl flex gap-1 border border-slate-200">
+            <button onclick="switchMode('prototype')" id="btn-proto" class="flex items-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-lg transition-all bg-white text-primary shadow-sm">
+                <span class="material-symbols-outlined text-[18px]">cell_tower</span>
+                Interactive Prototype
+            </button>
+            <button onclick="switchMode('spec')" id="btn-spec" class="flex items-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                <span class="material-symbols-outlined text-[18px]">palette</span>
+                Design System Spec
+            </button>
+        </div>
+
+        <!-- Viewport Controls (Visible in Prototype Mode) -->
+        <div id="viewport-controls" class="flex items-center gap-2">
+            <span class="text-xs text-slate-400 font-medium mr-2">Viewport:</span>
+            <button onclick="setViewport('desktop')" id="vp-desktop" class="p-2 rounded-lg bg-slate-100 text-primary border border-slate-200 shadow-sm" title="Desktop view">
+                <span class="material-symbols-outlined text-[20px]">desktop_windows</span>
+            </button>
+            <button onclick="setViewport('tablet')" id="vp-tablet" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors" title="Tablet view">
+                <span class="material-symbols-outlined text-[20px]">tablet_mac</span>
+            </button>
+            <button onclick="setViewport('mobile')" id="vp-mobile" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors" title="Mobile view">
+                <span class="material-symbols-outlined text-[20px]">phone_iphone</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="flex-1 flex overflow-hidden">
+        
+        <!-- PROTOTYPE SIDEBAR -->
+        <aside id="proto-sidebar" class="w-64 bg-white border-r border-slate-200 flex flex-col z-20 shrink-0">
+            <div class="p-4 border-b border-slate-100">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Prototype Screens</h3>
+            </div>
+            <nav class="flex-grow p-3 space-y-1 overflow-y-auto">
+                <button onclick="loadScreen('landing.html', 'landing')" id="sb-landing" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all bg-primary/5 text-primary">
+                    <span class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">home</span>
+                        Landing Page
+                    </span>
+                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                </button>
+                <button onclick="loadScreen('dashboard.html', 'dashboard')" id="sb-dashboard" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">dashboard</span>
+                        User Dashboard
+                    </span>
+                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                </button>
+                <button onclick="loadScreen('rto.html', 'rto')" id="sb-rto" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">location_on</span>
+                        Coimbatore RTO Detail
+                    </span>
+                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                </button>
+                <button onclick="loadScreen('login.html', 'login')" id="sb-login" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">login</span>
+                        Login Screen
+                    </span>
+                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                </button>
+                <button onclick="loadScreen('register.html', 'register')" id="sb-register" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">person_add</span>
+                        Register Screen
+                    </span>
+                    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                </button>
+            </nav>
+            <div class="p-4 border-t border-slate-100 bg-slate-50 flex flex-col gap-2">
+                <div class="text-[11px] text-slate-400 font-medium uppercase tracking-wider">Prototype Interactions</div>
+                <div class="text-[11px] text-slate-600">You can click links directly inside the prototype layout to simulate real user flows.</div>
+            </div>
+        </aside>
+
+        <!-- CONTENT VIEWPORTS -->
+        <main class="flex-grow flex flex-col overflow-hidden relative">
+            
+            <!-- PROTOTYPE CANVAS -->
+            <div id="canvas-prototype" class="flex-grow flex items-center justify-center p-6 overflow-hidden">
+                <div id="viewport-frame-wrapper" class="iframe-container viewport-desktop h-full w-full flex items-center justify-center">
+                    <iframe id="prototype-iframe" src="landing.html" class="w-full h-full border-none bg-white rounded-lg shadow-sm"></iframe>
+                </div>
+            </div>
+
+            <!-- DESIGN SYSTEM SPEC SHEET -->
+            <div id="canvas-spec" class="hidden flex-grow overflow-y-auto bg-slate-50 p-8">
+                <div class="max-w-4xl mx-auto space-y-12">
+                    
+                    <!-- Spec Hero -->
+                    <div>
+                        <span class="px-3 py-1 bg-primary/10 text-primary text-xs font-bold font-mono rounded-full">DESIGN SYSTEM</span>
+                        <h2 class="text-3xl font-extrabold text-slate-900 mt-3">QueueSense Design Specification</h2>
+                        <p class="text-slate-600 mt-2">A clean corporate modern identity combining Electric Indigo brand accents with data density, custom typography, and glassmorphic elevations.</p>
+                    </div>
+
+                    <hr class="border-slate-200"/>
+
+                    <!-- Brand Vibe -->
+                    <section class="space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">visibility</span>
+                            Brand Voice & Aesthetic
+                        </h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            The design system is engineered for a premium, data-driven SaaS platform that prioritizes clarity, foresight, and professional trust. The aesthetic sits at the intersection of <strong>Corporate Modern</strong> and <strong>Subtle Glassmorphism</strong>, emphasizing a futuristic yet grounded user experience.
+                        </p>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            The visual narrative is built on "Intelligent Transparency"—using glass-like layers to represent data depth and high-precision typography to convey reliability.
+                        </p>
+                    </section>
+
+                    <hr class="border-slate-200"/>
+
+                    <!-- Colors Spec -->
+                    <section class="space-y-6">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">palette</span>
+                            Color Palette
+                        </h3>
+                        
+                        <!-- Core Brand Colors -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Core Brand Colors</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-lg bg-[#3525cd] border border-black/10 shrink-0"></div>
+                                    <div>
+                                        <div class="text-sm font-bold text-slate-900">Primary Indigo</div>
+                                        <div class="text-xs text-slate-500 font-mono">#3525CD</div>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-lg bg-[#4f46e5] border border-black/10 shrink-0"></div>
+                                    <div>
+                                        <div class="text-sm font-bold text-slate-900">Indigo Container</div>
+                                        <div class="text-xs text-slate-500 font-mono">#4F46E5</div>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-lg bg-[#565e74] border border-black/10 shrink-0"></div>
+                                    <div>
+                                        <div class="text-sm font-bold text-slate-900">Secondary Slate</div>
+                                        <div class="text-xs text-slate-500 font-mono">#565E74</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Surfaces & Neutrals -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Surfaces & Canvas</h4>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="bg-white p-3 rounded-lg border border-slate-200 flex flex-col gap-2">
+                                    <div class="w-full h-10 rounded bg-[#f8f9ff] border border-slate-100"></div>
+                                    <div>
+                                        <div class="text-xs font-bold text-slate-900">Surface</div>
+                                        <div class="text-[10px] text-slate-500 font-mono">#F8F9FF</div>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-slate-200 flex flex-col gap-2">
+                                    <div class="w-full h-10 rounded bg-[#eff4ff] border border-slate-100"></div>
+                                    <div>
+                                        <div class="text-xs font-bold text-slate-900">Surface Low</div>
+                                        <div class="text-[10px] text-slate-500 font-mono">#EFF4FF</div>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-slate-200 flex flex-col gap-2">
+                                    <div class="w-full h-10 rounded bg-[#cbdbf5] border border-slate-100"></div>
+                                    <div>
+                                        <div class="text-xs font-bold text-slate-900">Surface Dim</div>
+                                        <div class="text-[10px] text-slate-500 font-mono">#CBDBF5</div>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-slate-200 flex flex-col gap-2">
+                                    <div class="w-full h-10 rounded bg-[#0b1c30] border border-slate-100"></div>
+                                    <div>
+                                        <div class="text-xs font-bold text-slate-900">On Background</div>
+                                        <div class="text-[10px] text-slate-500 font-mono">#0B1C30</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Crowd Density Semantics -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Semantic Crowd Density Scale</h4>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="bg-white p-3 rounded-lg border border-slate-200 flex flex-col gap-2">
+                                    <div class="w-full h-10 rounded bg-green-100 border border-green-200 flex items-center justify-center text-green-800 text-[10px] font-bold">Optimal</div>
+                                    <div>
+                                        <div class="text-xs font-bold text-slate-900">Low (Green)</div>
+                                        <div class="text-[10px] text-slate-500 font-mono">Optimal flow</div>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-slate-200 flex flex-col gap-2">
+                                    <div class="w-full h-10 rounded bg-yellow-100 border border-yellow-200 flex items-center justify-center text-yellow-800 text-[10px] font-bold">Moderate</div>
+                                    <div>
+                                        <div class="text-xs font-bold text-slate-900">Medium (Amber)</div>
+                                        <div class="text-[10px] text-slate-500 font-mono">Requires monitor</div>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-slate-200 flex flex-col gap-2">
+                                    <div class="w-full h-10 rounded bg-red-100 border border-red-200 flex items-center justify-center text-red-800 text-[10px] font-bold">Peak</div>
+                                    <div>
+                                        <div class="text-xs font-bold text-slate-900">High (Red)</div>
+                                        <div class="text-[10px] text-slate-500 font-mono">Capacity warning</div>
+                                    </div>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-slate-200 flex flex-col gap-2">
+                                    <div class="w-full h-10 rounded bg-red-800 border border-red-900 flex items-center justify-center text-red-100 text-[10px] font-bold font-mono">Over-Cap</div>
+                                    <div>
+                                        <div class="text-xs font-bold text-slate-900">Crimson</div>
+                                        <div class="text-[10px] text-slate-500 font-mono">Critical action</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <hr class="border-slate-200"/>
+
+                    <!-- Typography Spec -->
+                    <section class="space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">text_fields</span>
+                            Typography Scale
+                        </h3>
+                        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                            <table class="w-full border-collapse text-left">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                        <th class="p-4">Style</th>
+                                        <th class="p-4">Font Family</th>
+                                        <th class="p-4">Size / Line Height</th>
+                                        <th class="p-4">Sample</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm">
+                                    <tr>
+                                        <td class="p-4 font-bold text-slate-900">Display Large</td>
+                                        <td class="p-4">Geist</td>
+                                        <td class="p-4 font-mono text-xs">48px / 56px</td>
+                                        <td class="p-4 text-slate-900 font-extrabold text-2xl">48m wait</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-4 font-bold text-slate-900">Headline Large</td>
+                                        <td class="p-4">Geist</td>
+                                        <td class="p-4 font-mono text-xs">32px / 40px</td>
+                                        <td class="p-4 text-slate-900 font-bold text-lg">Coimbatore RTO</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-4 font-bold text-slate-900">Body Large</td>
+                                        <td class="p-4">Geist</td>
+                                        <td class="p-4 font-mono text-xs">18px / 28px</td>
+                                        <td class="p-4 text-slate-700 text-md">Estimated waiting times for licensing counter...</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-4 font-bold text-slate-900">Label Medium</td>
+                                        <td class="p-4">JetBrains Mono</td>
+                                        <td class="p-4 font-mono text-xs">14px / 20px</td>
+                                        <td class="p-4 text-primary font-bold font-mono text-xs">CROWD CAPACITY: 72%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <hr class="border-slate-200"/>
+
+                    <!-- Shapes & Layout -->
+                    <section class="space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">grid_view</span>
+                            Layout, Rounded & Elevation
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                                <h4 class="font-bold text-slate-900 text-sm">Rounded Shapes</h4>
+                                <ul class="text-xs text-slate-500 space-y-1.5 list-disc pl-4 font-mono">
+                                    <li>Cards: 24px (rounded-2xl)</li>
+                                    <li>Buttons: 12px (rounded-xl)</li>
+                                    <li>Badges: Full (rounded-full)</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                                <h4 class="font-bold text-slate-900 text-sm">Spacing & Grid</h4>
+                                <ul class="text-xs text-slate-500 space-y-1.5 list-disc pl-4">
+                                    <li>8px Baseline Power-of-Two spacing rhythm</li>
+                                    <li>12-column grid for dashboards</li>
+                                    <li>40px Desktop Margins</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                                <h4 class="font-bold text-slate-900 text-sm">Glass Elevation</h4>
+                                <ul class="text-xs text-slate-500 space-y-1.5 list-disc pl-4">
+                                    <li>1px subtle borders (10% opacity)</li>
+                                    <li>20px to 40px Backdrop Blur effects</li>
+                                    <li>0px 10px 30px diffused Ambient Shadows</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+            
+        </main>
+    </div>
+
+    <!-- JS Logic -->
+    <script>
+        const iframe = document.getElementById('prototype-iframe');
+        
+        // Listen to iframe load event to sync sidebar highlighting on navigation
+        iframe.onload = function() {
+            try {
+                const path = iframe.contentWindow.location.pathname;
+                const fileName = path.substring(path.lastIndexOf('/') + 1);
+                
+                // Clear previous active sidebar classes
+                const buttons = document.querySelectorAll('#proto-sidebar nav button');
+                buttons.forEach(btn => {
+                    btn.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900";
+                    const icon = btn.querySelector('.material-symbols-outlined:last-child');
+                    if (icon) icon.className = "material-symbols-outlined text-[14px]";
+                });
+
+                // Set active sidebar state based on loaded file name
+                let id = 'sb-landing';
+                if (fileName.includes('dashboard')) id = 'sb-dashboard';
+                else if (fileName.includes('rto')) id = 'sb-rto';
+                else if (fileName.includes('login')) id = 'sb-login';
+                else if (fileName.includes('register')) id = 'sb-register';
+
+                const activeBtn = document.getElementById(id);
+                if (activeBtn) {
+                    activeBtn.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all bg-primary/5 text-primary";
+                }
+            } catch (e) {
+                // Ignore cross-origin error if loaded from external url during testing
+            }
+        };
+
+        function loadScreen(file, key) {
+            iframe.src = file;
+        }
+
+        function switchMode(mode) {
+            const btnProto = document.getElementById('btn-proto');
+            const btnSpec = document.getElementById('btn-spec');
+            const canvasProto = document.getElementById('canvas-prototype');
+            const canvasSpec = document.getElementById('canvas-spec');
+            const sidebar = document.getElementById('proto-sidebar');
+            const vpControls = document.getElementById('viewport-controls');
+
+            if (mode === 'prototype') {
+                canvasProto.classList.remove('hidden');
+                canvasSpec.classList.add('hidden');
+                sidebar.classList.remove('hidden');
+                vpControls.classList.remove('invisible');
+                
+                btnProto.className = "flex items-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-lg transition-all bg-white text-primary shadow-sm";
+                btnSpec.className = "flex items-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900";
+            } else {
+                canvasProto.classList.add('hidden');
+                canvasSpec.classList.remove('hidden');
+                sidebar.classList.add('hidden');
+                vpControls.classList.add('invisible');
+
+                btnSpec.className = "flex items-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-lg transition-all bg-white text-primary shadow-sm";
+                btnProto.className = "flex items-center gap-2 px-4 py-1.5 text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900";
+            }
+        }
+
+        function setViewport(vp) {
+            const wrapper = document.getElementById('viewport-frame-wrapper');
+            const vpBtns = ['vp-desktop', 'vp-tablet', 'vp-mobile'];
+            
+            // Clear current classes
+            wrapper.className = "iframe-container flex items-center justify-center";
+            
+            // Reset active button styling
+            vpBtns.forEach(id => {
+                const btn = document.getElementById(id);
+                btn.className = "p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors";
+            });
+
+            // Set wrapper class and button style
+            if (vp === 'desktop') {
+                wrapper.classList.add('viewport-desktop', 'h-full', 'w-full');
+                document.getElementById('vp-desktop').className = "p-2 rounded-lg bg-slate-100 text-primary border border-slate-200 shadow-sm";
+            } else if (vp === 'tablet') {
+                wrapper.classList.add('viewport-tablet');
+                document.getElementById('vp-tablet').className = "p-2 rounded-lg bg-slate-100 text-primary border border-slate-200 shadow-sm";
+            } else if (vp === 'mobile') {
+                wrapper.classList.add('viewport-mobile');
+                document.getElementById('vp-mobile').className = "p-2 rounded-lg bg-slate-100 text-primary border border-slate-200 shadow-sm";
+            }
+        }
+    </script>
+</body>
+</html>
